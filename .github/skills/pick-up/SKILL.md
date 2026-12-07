@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Reconstruct context at the start of a session by combining `CURRENT.md` (hand-curated status) with the latest second-brain entries for this workspace, then give a short brief: what happened last session, and where to start now.
 
-This is the inverse of `/recap` (which runs at session end and writes to the brain). `pick-up` runs at session start and only reads.
+This is the inverse of `wrap-up` (which runs at session end and writes to the brain). `pick-up` runs at session start and only reads.
 
 **This skill is project-agnostic.** It must work identically in whatever repo/directory it's run from — never hardcode a specific project, repo, or workspace name anywhere in the output. Everything below derives from the current working directory at run time.
 
@@ -26,7 +26,7 @@ If `CURRENT.md` doesn't exist, note that and rely on Step 2 alone.
 
 Call `list_recent` **without an explicit `workspace` argument** — the tool auto-scopes to `<the workspace derived from your current working directory> + global` by default. Never pass `workspace: "<name>"` yourself, and never assume or hardcode which workspace that resolves to; let the tool infer it from cwd. (Only exception: never pass `workspace: "all"` either — that reintroduces the cross-project noise this skill needs to avoid.)
 
-`list_recent`'s `category` filter only accepts one value at a time, so call it **twice** — `category: project` and `category: insight`. Both categories matter: `/recap` captures "Built"/"Decision"/"Open thread" thoughts as `project`, but "Learned" thoughts auto-classify as `insight` — skipping it would silently drop what was learned last session.
+`list_recent`'s `category` filter only accepts one value at a time, so call it **twice** — `category: project` and `category: insight`. Both categories matter: `wrap-up` captures "Built"/"Decision"/"Open thread" thoughts as `project`, but "Learned" thoughts auto-classify as `insight` — skipping it would silently drop what was learned last session.
 
 Escalate the `days` window **one step at a time, in this exact order — do not skip a step, even if you expect it to be empty**:
 
@@ -60,7 +60,7 @@ If something in the brain (e.g. a capture describing work done, a decision, or a
 📋 CURRENT.md may be stale: <item> is listed under <section>, but the brain shows <what the entries indicate>. Want it updated?
 ```
 
-**Stay silent if nothing looks stale.** Same rule as `/recap`'s drift check — this is a safety net, not a routine report. Only flag a specific, evidence-backed mismatch, never a routine "everything might be slightly out of date" note.
+**Stay silent if nothing looks stale.** Same rule as `wrap-up`'s drift check — this is a safety net, not a routine report. Only flag a specific, evidence-backed mismatch, never a routine "everything might be slightly out of date" note.
 
 ---
 
