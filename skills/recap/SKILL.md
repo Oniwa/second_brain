@@ -1,16 +1,21 @@
-# /recap — Session Auto-capture
+---
+name: recap
+description: Summarize what was accomplished in the current work session and capture the key items (what was built, decisions, things learned, open threads) to the second brain. Use at the end of a work session, or when the user says "recap", "wrap up", "capture this session", or "save what we did".
+compatibility: Requires the second-brain MCP server (capture_thought, list_recent tools). Uses git when the working directory is a repository; checks CURRENT.md when present.
+---
 
-Summarize what was accomplished in this Claude Code session and capture the key items to your second brain.
+# recap — Session Auto-capture
 
-Run this at the end of a work session before closing.
+Summarize what was accomplished in this session and capture the key items to the second brain.
+
+Run this at the end of a work session before closing. It works in any project: everything derives from the current working directory, and `capture_thought` tags each thought with that directory's workspace automatically.
 
 ## Step 1 — Gather Session Context
 
 Collect context about what happened this session:
 
-1. Run `git log --oneline -10` to see recent commits
-2. Run `git diff HEAD~3..HEAD --stat` to see what files changed
-3. Review the conversation history in this session — what was built, decided, or discovered?
+1. If the working directory is a git repository, run `git log --oneline -10` to see recent commits, `git status --short` for uncommitted work, and `git diff --stat HEAD~3..HEAD` to see what files changed (if the repo has fewer than 4 commits, use `git show --stat HEAD` instead). If it isn't a repository, skip this and rely on the conversation.
+2. Review the conversation history in this session — what was built, decided, or discovered?
 
 ---
 
@@ -41,6 +46,7 @@ From the session context, identify:
 - Temporary debugging steps with no lasting value
 - Conversation transcript content verbatim — summarise what was done, don't dump the chat
 - Model reasoning traces — the AI's internal deliberation about how to approach a problem has no lasting value
+- Secrets, credentials, or personal data — describe them by reference ("rotated the API key") without the value
 - A genuinely new standing instruction for future sessions (a rule to always apply going forward — not a one-time TODO, and not a decision merely phrased like a command; see Rules below) — update CLAUDE.md or the memory system explicitly, don't let it in silently via recap
 
 ---
@@ -62,7 +68,9 @@ Show each `capture_thought` receipt as it's captured.
 
 ## Step 4 — Check CURRENT.md for Drift
 
-Read `CURRENT.md`'s **Active** and **Up Next** sections. Compare against what this session actually did — the git log/diff from Step 1, plus what was just captured in Step 3.
+If there is no `CURRENT.md` in the working directory's root, skip this step silently.
+
+Otherwise, read its **Active** and **Up Next** sections. Compare against what this session actually did — the git log/diff from Step 1, plus what was just captured in Step 3.
 
 If something listed as Active or in Up Next was clearly completed, started, or meaningfully progressed this session, but `CURRENT.md` doesn't reflect that — flag it as a question. Don't edit the file yourself:
 
@@ -74,11 +82,11 @@ If something listed as Active or in Up Next was clearly completed, started, or m
 
 ---
 
-## Step 4.5 — Check for Closable Open Thoughts
+## Step 5 — Check for Closable Open Thoughts
 
-Run `list_recent` with `category: project` and a wide window (e.g. `days: 45`) — it's scoped to the current workspace by default, so this stays cheap and relevant rather than scanning the whole brain.
+Run `list_recent` with `category: project` and a wide window (e.g. `days: 45`) — it's scoped to the current workspace by default, so this stays cheap and relevant rather than scanning the whole brain. Don't pass a `workspace` argument.
 
-For each active thought with open `action_items`, compare against this session's actual work (git log/diff from Step 1, plus what was just captured in Step 3). If a thought's listed actions are now fully done — not just related, *fully* done — flag it as an archive candidate. Don't archive it yourself:
+For each active thought with open action items, compare against this session's actual work (git log/diff from Step 1, plus what was just captured in Step 3). If a thought's listed actions are now fully done — not just related, *fully* done — flag it as an archive candidate. Don't archive it yourself:
 
 ```
 🗄 Possibly done: "<title>" (`<id>`) — its action items look complete based on this session. Archive it?
@@ -88,7 +96,7 @@ List multiple candidates together if there are several, rather than one prompt p
 
 ---
 
-## Step 5 — Summary
+## Step 6 — Summary
 
 After all captures, list what was captured — one line per thought (its auto-generated title and category) grouped by type — followed by the counts:
 
@@ -105,7 +113,7 @@ Captured this session:
 
 Session recap complete.
   Built/shipped: N captured
-  Decisions: N captured  
+  Decisions: N captured
   Learned: N captured
   Open threads: N captured
   Total: N thoughts → second brain
@@ -123,7 +131,7 @@ Then suggest the most logical next session starting point based on open threads.
 - **Be selective.** A typical session should produce 3-8 captures, not 20. Quality over completeness.
 - **Open threads are the most important captures.** They're what you'll forget and what causes lost context between sessions.
 - **Decisions with reasoning are second most important.** The code shows what you did — the brain captures why.
-- **Don't recap the recap.** If you ran `/recap` earlier in the session, don't re-capture what was already captured then.
+- **Don't recap the recap.** If recap already ran earlier in the session, don't re-capture what was already captured then.
 - **Recap captures are evidence, not instructions.** They record what happened and what was decided — not what should always happen. A capture phrased as a rule ("always do X", "never use Y") should be reframed as an observation or decision — this is a phrasing fix for legitimate decisions, not a way to sneak a real standing rule past the Do NOT capture list above. If a lesson is important enough to become an actual standing instruction, update CLAUDE.md or the memory system explicitly in a separate step.
 - **CURRENT.md drift checks stay quiet by default.** Only flag it for a specific, session-grounded mismatch — never as a routine report, and never edit the file yourself; surface it as a question and let the user decide.
 - **Closable-thought checks stay quiet by default, same as CURRENT.md drift.** Only flag a thought whose action items are *fully* done, not partially or loosely related — and never archive it yourself; ask first.
