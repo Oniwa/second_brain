@@ -14,7 +14,8 @@ Idempotent: safe to re-run, including after cloning onto a new machine.
 Anything already at a destination that isn't the right link is moved to
 ~/.claude/skill-backups/ (outside the skills folder, so Claude Code doesn't load
 the backup as a duplicate skill). Also retires the legacy flat-file links in
-~/.claude/commands/ from the earlier .claude/commands/ layout.
+~/.claude/commands/ from the earlier .claude/commands/ layout, and links left
+from renamed skills (recap -> wrap-up).
 
 Note: the links follow whatever branch is checked out in this repo. Checking
 out a branch without skills/ makes these skills disappear everywhere until
@@ -33,11 +34,15 @@ DEST_DIR = CLAUDE_DIR / "skills"
 BACKUP_DIR = CLAUDE_DIR / "skill-backups"
 LEGACY_COMMANDS_DIR = CLAUDE_DIR / "commands"
 
-# Skills used across projects, not just second_brain (recap and pick-up talk to
-# the second-brain MCP server, which is registered user-wide). pan/synth/
+# Skills used across projects, not just second_brain (wrap-up and pick-up talk
+# to the second-brain MCP server, which is registered user-wide). pan/synth/
 # transcript/get_pans are only run from within this repo, so they stay in
 # .claude/commands/.
-GLOBAL_SKILLS = ["recap", "grill-me", "pick-up"]
+GLOBAL_SKILLS = ["wrap-up", "grill-me", "pick-up"]
+
+# Skill links from earlier names, removed if they still point into this repo.
+# "recap" became "wrap-up" because Claude Code has a built-in /recap command.
+RETIRED_SKILLS = ["recap"]
 
 # Flat command files from the pre-skills layout that may still be linked.
 LEGACY_COMMANDS = ["recap.md", "grill-me.md"]
@@ -91,6 +96,25 @@ def link_skills() -> None:
         print(f"linked: {dest} -> {src}")
 
 
+def remove_link(path: Path) -> None:
+    """Remove a symlink or junction itself, never what it points to."""
+    try:
+        path.unlink()
+    except (IsADirectoryError, PermissionError):
+        os.rmdir(path)  # Windows junctions are removed as empty directories
+
+
+def retire_old_skill_names() -> None:
+    for name in RETIRED_SKILLS:
+        dest = DEST_DIR / name
+        if not is_link(dest):
+            continue  # absent, or a real folder that isn't ours: leave it
+        target = Path(os.path.realpath(dest))
+        if target.parent == SRC_DIR.resolve():
+            remove_link(dest)
+            print(f"removed retired skill link: {dest}")
+
+
 def retire_legacy_commands() -> None:
     for filename in LEGACY_COMMANDS:
         path = LEGACY_COMMANDS_DIR / filename
@@ -106,6 +130,7 @@ def retire_legacy_commands() -> None:
 
 def main() -> None:
     link_skills()
+    retire_old_skill_names()
     retire_legacy_commands()
 
 

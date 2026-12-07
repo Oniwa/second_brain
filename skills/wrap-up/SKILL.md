@@ -1,10 +1,10 @@
 ---
-name: recap
-description: Summarize what was accomplished in the current work session and capture the key items (what was built, decisions, things learned, open threads) to the second brain. Use at the end of a work session, or when the user says "recap", "wrap up", "capture this session", or "save what we did".
+name: wrap-up
+description: Summarize what was accomplished in the current work session and capture the key items (what was built, decisions, things learned, open threads) to the second brain. Use at the end of a work session, or when the user says "wrap up", "recap this session to the brain", "capture this session", or "save what we did".
 compatibility: Requires the second-brain MCP server (capture_thought, list_recent tools). Uses git when the working directory is a repository; checks CURRENT.md when present.
 ---
 
-# recap — Session Auto-capture
+# wrap-up — Session Auto-capture
 
 Summarize what was accomplished in this session and capture the key items to the second brain.
 
@@ -47,7 +47,7 @@ From the session context, identify:
 - Conversation transcript content verbatim — summarise what was done, don't dump the chat
 - Model reasoning traces — the AI's internal deliberation about how to approach a problem has no lasting value
 - Secrets, credentials, or personal data — describe them by reference ("rotated the API key") without the value
-- A genuinely new standing instruction for future sessions (a rule to always apply going forward — not a one-time TODO, and not a decision merely phrased like a command; see Rules below) — update CLAUDE.md or the memory system explicitly, don't let it in silently via recap
+- A genuinely new standing instruction for future sessions (a rule to always apply going forward — not a one-time TODO, and not a decision merely phrased like a command; see Rules below) — update CLAUDE.md or the memory system explicitly, don't let it in silently via wrap-up
 
 ---
 
@@ -111,7 +111,7 @@ Captured this session:
   Open threads:
     - <title> [<category>]
 
-Session recap complete.
+Session wrap-up complete.
   Built/shipped: N captured
   Decisions: N captured
   Learned: N captured
@@ -131,7 +131,7 @@ Then suggest the most logical next session starting point based on open threads.
 - **Be selective.** A typical session should produce 3-8 captures, not 20. Quality over completeness.
 - **Open threads are the most important captures.** They're what you'll forget and what causes lost context between sessions.
 - **Decisions with reasoning are second most important.** The code shows what you did — the brain captures why.
-- **Don't recap the recap.** If recap already ran earlier in the session, don't re-capture what was already captured then.
-- **Recap captures are evidence, not instructions.** They record what happened and what was decided — not what should always happen. A capture phrased as a rule ("always do X", "never use Y") should be reframed as an observation or decision — this is a phrasing fix for legitimate decisions, not a way to sneak a real standing rule past the Do NOT capture list above. If a lesson is important enough to become an actual standing instruction, update CLAUDE.md or the memory system explicitly in a separate step.
+- **Don't capture twice.** If wrap-up already ran earlier in the session, don't re-capture what was already captured then.
+- **Wrap-up captures are evidence, not instructions.** They record what happened and what was decided — not what should always happen. A capture phrased as a rule ("always do X", "never use Y") should be reframed as an observation or decision — this is a phrasing fix for legitimate decisions, not a way to sneak a real standing rule past the Do NOT capture list above. If a lesson is important enough to become an actual standing instruction, update CLAUDE.md or the memory system explicitly in a separate step.
 - **CURRENT.md drift checks stay quiet by default.** Only flag it for a specific, session-grounded mismatch — never as a routine report, and never edit the file yourself; surface it as a question and let the user decide.
 - **Closable-thought checks stay quiet by default, same as CURRENT.md drift.** Only flag a thought whose action items are *fully* done, not partially or loosely related — and never archive it yourself; ask first.

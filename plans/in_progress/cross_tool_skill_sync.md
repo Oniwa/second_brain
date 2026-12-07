@@ -7,11 +7,11 @@
 ## Update 2026-12-07 — Claude Code side done with links (supersedes confirmed item #1)
 
 - **Decision reversed: links, not copies, for Claude Code.** The copy-based choice rested on Windows symlinks needing admin rights or Developer Mode. Directory **junctions** need neither, so `scripts/link_global_skills.py` was rewritten to link each `skills/<name>/` folder into `~/.claude/skills/<name>` (symlink on Linux, junction on Windows). Verified on the work PC: three junctions, idempotent on re-run.
-- **Canonical layout is now `skills/<name>/SKILL.md`** (Agent Skills / agentskills.io format: only `name`, `description`, `compatibility` in the header; Claude-only fields `model` and `disable-model-invocation` dropped). Deliberately not `.claude/skills/`, which would load every skill twice inside this repo. `recap`, `grill-me`, `pick-up` moved there; `.claude/commands/{recap,grill-me}.md` deleted.
+- **Canonical layout is now `skills/<name>/SKILL.md`** (Agent Skills / agentskills.io format: only `name`, `description`, `compatibility` in the header; Claude-only fields `model` and `disable-model-invocation` dropped). Deliberately not `.claude/skills/`, which would load every skill twice inside this repo. `recap` (renamed `wrap-up`, since Claude Code 2.1.337 ships a built-in `/recap` command), `grill-me`, `pick-up` moved there; `.claude/commands/{recap,grill-me}.md` deleted.
 - **Repo-on-work-machine question:** moot in practice — the repo is already cloned on the work PC and the second-brain MCP server is registered user-wide there (`~/.claude.json`), reading the repo-root `.env`.
 - **Trade-off accepted:** the links follow whichever branch is checked out; a branch without `skills/` hides these skills everywhere until switching back.
 - **Still open (Copilot CLI side):** `.github/skills/pick-up/SKILL.md` remains a separate copy; whether Copilot has a user-level skills folder that could also link to `skills/` is unverified. The rest of the open questions below about Copilot still apply.
-- **Linux machine to-do:** after pulling, run `python3 scripts/link_global_skills.py` (it removes the old `~/.claude/commands/{recap,grill-me}.md` links), then delete the dangling `meal_planner/.claude/commands/grill-me.md` — `grill-me` is user-wide now.
+- **Linux machine to-do:** after pulling, run `python3 scripts/link_global_skills.py` (it removes the old `~/.claude/commands/{recap,grill-me}.md` links and any `~/.claude/skills/recap` link), then delete the dangling `meal_planner/.claude/commands/grill-me.md` — `grill-me` is user-wide now.
 
 ---
 
